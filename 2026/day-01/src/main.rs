@@ -11,7 +11,6 @@ fn main() {
     };
 
     let ids: Vec<i32> = parse_input(input);
-
     let part_one: i32 = solve_1(&ids);
     let part_two: i32 = solve_2(&ids);
 
