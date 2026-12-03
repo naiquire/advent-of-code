@@ -1,0 +1,62 @@
+﻿using aoc_lib_cs;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace day_11;
+internal class Program
+{
+	static async Task Main(string[] args)
+	{
+		string input = await Input.GetInput(2025, 11);
+
+		Dictionary<string, List<string>> connections = new Dictionary<string, List<string>>();
+		List<string> con = Input.ParseList(input, '\n');
+		foreach (string line in con)
+		{
+			int colonIndex = line.IndexOf(':');
+			string label = line.Substring(0, colonIndex);
+			List<string> data = Input.ParseList(line.Substring(colonIndex + 1).Trim(), ' ');
+			connections[label] = data;
+		}
+
+		Console.WriteLine(solve1(connections, "you", "out"));
+		Console.WriteLine(solve2(connections));
+	}
+	static ulong solve1(Dictionary<string, List<string>> connections, string start, string end)
+	{
+		Dictionary<string, ulong> map = new Dictionary<string, ulong>();
+		return dfs(start);
+
+		ulong dfs(string currentLabel)
+		{
+			if (currentLabel == end) return 1;
+			else if (currentLabel == "out") return 0;
+
+			if (map.ContainsKey(currentLabel))
+			{
+				return map[currentLabel];
+			}
+
+			ulong value = 0;
+			foreach (string c in connections[currentLabel])
+			{
+				value += dfs(c);
+			}
+			map[currentLabel] = value;
+			return value;
+		}
+	}
+	static ulong solve2(Dictionary<string, List<string>> connections)
+	{
+		return (
+			solve1(connections, "svr", "dac") *
+			solve1(connections, "dac", "fft") *
+			solve1(connections, "fft", "out"))
+			+ (
+			solve1(connections, "svr", "fft") *
+			solve1(connections, "fft", "dac") *
+			solve1(connections, "dac", "out")
+		);
+	}
+}
